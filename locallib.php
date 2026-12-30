@@ -15,21 +15,25 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Local library functions of the block_user_mnet_hosts plugin.
+ *
  * @package     block_user_mnet_hosts
- * @category    blocks
  * @author      Edouard Poncelet
  * @author      Valery Fremaux (valery.fremaux@gmail.com)
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL
+ * @copyright   2008 Valery Fremaux
  */
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
  * Given a host name, builds properly an access field name and access field label (fullname)
  * @param string $wwwroot the moodle hostname
  * @param bool $full if false, filters the hostname and builds a compact short access key.
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 function user_mnet_hosts_make_accesskey($wwwroot, $full = false) {
     global $CFG;
@@ -46,7 +50,7 @@ function user_mnet_hosts_make_accesskey($wwwroot, $full = false) {
         }
         $accesskeyparts = explode('.', $accesskey);
 
-        $keytokens = array();
+        $keytokens = [];
         for ($i = 0; $i < $deepness; $i++) {
             $keytokens[] = array_shift($accesskeyparts);
         }
@@ -95,13 +99,13 @@ function user_mnet_hosts_set_access($userid, $access, $wwwroot = null) {
 
     $accesskey = user_mnet_hosts_make_accesskey($wwwroot, false);
 
-    if (!$field = $DB->get_record('user_info_field', array('shortname' => $accesskey))) {
+    if (!$field = $DB->get_record('user_info_field', ['shortname' => $accesskey])) {
         // Try to setup install if results not having done before.
         if ($wwwroot == $CFG->wwwroot) {
             require_once($CFG->dirroot.'/blocks/user_mnet_hosts/db/install.php');
             xmldb_block_user_mnet_hosts_install();
             mtrace("Second chance $accesskey ");
-            $field = $DB->get_record('user_info_field', array('shortname' => $accesskey));
+            $field = $DB->get_record('user_info_field', ['shortname' => $accesskey]);
         } else {
             return false;
         }
@@ -112,7 +116,7 @@ function user_mnet_hosts_set_access($userid, $access, $wwwroot = null) {
         return false;
     }
 
-    if ($data = $DB->get_record('user_info_data', array('userid' => $userid, 'fieldid' => $field->id))) {
+    if ($data = $DB->get_record('user_info_data', ['userid' => $userid, 'fieldid' => $field->id])) {
         $data->data = $access;
         $DB->update_record('user_info_data', $data);
     } else {
@@ -124,6 +128,10 @@ function user_mnet_hosts_set_access($userid, $access, $wwwroot = null) {
     }
 }
 
+/**
+ * User mnet hosts get hosts.
+ * @return mixed
+ */
 function user_mnet_hosts_get_hosts() {
     global $DB, $CFG;
 
@@ -158,10 +166,14 @@ function user_mnet_hosts_get_hosts() {
              a.display_name,
              h.name";
 
-    $hosts = $DB->get_records_sql($sql, array($CFG->mnet_localhost_id));
+    $hosts = $DB->get_records_sql($sql, [$CFG->mnet_localhost_id]);
     return $hosts;
 }
 
+/**
+ * User mnet hosts get access fields.
+ * @return mixed
+ */
 function user_mnet_hosts_get_access_fields() {
     global $DB, $USER;
 
@@ -185,9 +197,9 @@ function user_mnet_hosts_get_access_fields() {
             uif.shortname LIKE 'access%'
     ";
 
-    $mnetaccesses = array();
+    $mnetaccesses = [];
 
-    if ($usermnetaccessfields = $DB->get_records_sql_menu($sql, array($USER->id))) {
+    if ($usermnetaccessfields = $DB->get_records_sql_menu($sql, [$USER->id])) {
         foreach ($usermnetaccessfields as $key => $datum) {
             $key = str_replace('access', '', $key);
             $mnetaccesses[str_replace('-', '', strtolower($key))] = str_replace('-', '', $datum);
@@ -197,6 +209,11 @@ function user_mnet_hosts_get_access_fields() {
     return $mnetaccesses;
 }
 
+/**
+ * Block user mnet hosts get knownhosts.
+ * @param mixed $source
+ * @return mixed
+ */
 function block_user_mnet_hosts_get_knownhosts($source = null) {
     global $DB;
 
@@ -209,21 +226,21 @@ function block_user_mnet_hosts_get_knownhosts($source = null) {
     // We are going to get all non-deleted hosts from our database.
     if ($source == 'mnet_host') {
         mtrace('Using mnet_hosts as hosts definitions');
-        $knownhosts = $DB->get_records('mnet_host', array('deleted' => '0'), '', 'id,wwwroot');
+        $knownhosts = $DB->get_records('mnet_host', ['deleted' => '0'], '', 'id,wwwroot');
     } else if ($source == 'vmoodle') {
         mtrace('Using vmoodle register as hosts definitions');
-        $knownhosts = $DB->get_records('local_vmoodle', array('enabled' => 1), '', 'id,vhostname AS wwwroot');
+        $knownhosts = $DB->get_records('local_vmoodle', ['enabled' => 1], '', 'id,vhostname AS wwwroot');
         mtrace('Found '.count($knownhosts).' definitions in register');
     } else {
         mtrace('Merging vmoodle register and mnet hosts as hosts definitions');
-        $knownhosts = $DB->get_records('local_vmoodle', array('enabled' => 1), '', 'id,vhostname AS wwwroot');
-        if ($mnetknownhosts = $DB->get_records('mnet_host', array('deleted' => '0'), '', 'id,wwwroot')) {
+        $knownhosts = $DB->get_records('local_vmoodle', ['enabled' => 1], '', 'id,vhostname AS wwwroot');
+        if ($mnetknownhosts = $DB->get_records('mnet_host', ['deleted' => '0'], '', 'id,wwwroot')) {
             foreach ($mnetknownhosts as $mhid => $mh) {
                 if (empty($mh->wwwroot)) {
                     continue;
                 }
                 // Only add those who are not in vmoodle register.
-                if (!$DB->record_exists('local_vmoodle', array('vhostname' => $mh->wwwroot))) {
+                if (!$DB->record_exists('local_vmoodle', ['vhostname' => $mh->wwwroot])) {
                     // Securise that id do not overlap.
                     $knownhosts[1000 + $mhid] = $mh;
                 }
@@ -245,6 +262,10 @@ function block_user_mnet_hosts_get_knownhosts($source = null) {
  * @param string $source the source table from where to consider the available environment. It can be mnet_host or block_vmoodle
  * records
  * @return void
+ * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
     global $CFG, $DB;
@@ -268,7 +289,7 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
     }
 
     // Then we get all accessfields.
-    $accessfields = $DB->get_records_select('user_info_field', " shortname LIKE 'access%' ", array());
+    $accessfields = $DB->get_records_select('user_info_field', " shortname LIKE 'access%' ", []);
 
     // We create local variables to monitor the actions.
     $created = 0;
@@ -341,8 +362,8 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
                         mtrace('Deleting access field '.$f->shortname);
                     }
                     // Delete full related field information.
-                    $DB->delete_records('user_info_data', array('fieldid' => $f->id));
-                    $DB->delete_records('user_info_field', array('id' => $f->id));
+                    $DB->delete_records('user_info_data', ['fieldid' => $f->id]);
+                    $DB->delete_records('user_info_field', ['id' => $f->id]);
                 }
             }
         }
@@ -350,12 +371,12 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
 
     // Tag all local users for localhost field.
     $thishostfieldname = user_mnet_hosts_make_accesskey($CFG->wwwroot, false);
-    $thishostfield = $DB->get_record('user_info_field', array('shortname' => $thishostfieldname));
+    $thishostfield = $DB->get_record('user_info_field', ['shortname' => $thishostfieldname]);
     if ($thishostfield) {
         $rs = $DB->get_recordset_select('user', " auth != 'mnet' OR auth != 'multimnet' ");
         if ($rs) {
             foreach ($rs as $u) {
-                if (!$DB->record_exists('user_info_data', array('userid' => $u->id, 'fieldid' => $thishostfield->id))) {
+                if (!$DB->record_exists('user_info_data', ['userid' => $u->id, 'fieldid' => $thishostfield->id])) {
                     $field = new StdClass;
                     $field->userid = $u->id;
                     $field->fieldid = $thishostfield->id;
@@ -375,5 +396,5 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
             name = REPLACE(': Se connecter sur le site', '', name)
     ";
 
-    return array($created, $ignored, $failed);
+    return [$created, $ignored, $failed];
 }

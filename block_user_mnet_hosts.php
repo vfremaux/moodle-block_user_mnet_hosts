@@ -15,8 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Main class of the block_user_mnet_hosts plugin.
+ *
  * @package     block_user_mnet_hosts
- * @category    blocks
  * @author      Edouard Poncelet
  * @author      Valery Fremaux (valery.fremaux@gmail.com)
  * @copyright   2008 Valery Fremaux
@@ -28,25 +29,47 @@ defined('MOODLE_INTERNAL') || die();
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 require_once($CFG->dirroot.'/blocks/user_mnet_hosts/locallib.php');
 
+/**
+ * Block user mnet hosts class.
+ */
 class block_user_mnet_hosts extends block_list {
 
+    /**
+     * Standard initialization.
+     */
     public function init() {
         $this->title = get_string('user_mnet_hosts', 'block_user_mnet_hosts');
     }
 
+    /**
+     * Tells if the block has global settings.
+     * @return bool
+     */
     public function has_config() {
         return true;
     }
 
+    /**
+     * Where the block can be added.
+     * @return array
+     */
     public function applicable_formats() {
-        return array('all' => true, 'mod' => false, 'tag' => false, 'my' => true);
+        return ['all' => true, 'mod' => false, 'tag' => false, 'my' => true];
     }
 
+    /**
+     * Block content.
+     * @return mixed
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+     */
     public function get_content() {
-        global $CFG, $USER, $PAGE, $OUTPUT, $SESSION, $COURSE;
+        global $USER, $OUTPUT, $SESSION, $COURSE;
 
         $config = get_config('block_user_mnet_hosts');
         $maxhosts = 0;
@@ -64,7 +87,10 @@ class block_user_mnet_hosts extends block_list {
         if (($USER->username == 'admin') && ($USER->auth == 'manual') && empty($config->localadminoverride)) {
             $this->content = new StdClass();
             $helpicon = ' '.$OUTPUT->help_icon('errorlocaladminconstrainted', 'block_user_mnet_hosts');
-            $this->content->footer = $OUTPUT->notification(get_string('errorlocaladminconstrainted', 'block_user_mnet_hosts').$helpicon);
+            $this->content->footer = $OUTPUT->notification(get_string(
+                'errorlocaladminconstrainted',
+                'block_user_mnet_hosts'
+            ).$helpicon);
             return $this->content;
         }
 
@@ -94,11 +120,11 @@ class block_user_mnet_hosts extends block_list {
         $mnetaccesses = user_mnet_hosts_get_access_fields();
 
         $this->content = new StdClass();
-        $this->content->items = array();
-        $this->content->icons = array();
+        $this->content->items = [];
+        $this->content->icons = [];
         $this->content->footer = '';
 
-        $visiblehosts = array();
+        $visiblehosts = [];
         if ($hosts) {
 
             foreach ($hosts as $hostid => $host) {
@@ -157,9 +183,9 @@ class block_user_mnet_hosts extends block_list {
                     $jumpurl = $host->wwwroot;
                 } else {
                     if (is_enabled_auth('multimnet')) {
-                        $jumpurl = new moodle_url('/auth/multimnet/jump.php', array('hostid' => $host->id));
+                        $jumpurl = new moodle_url('/auth/multimnet/jump.php', ['hostid' => $host->id]);
                     } else {
-                        $jumpurl = new moodle_url('/auth/mnet/jump.php', array('hostid' => $host->id));
+                        $jumpurl = new moodle_url('/auth/mnet/jump.php', ['hostid' => $host->id]);
                     }
                 }
 
@@ -192,6 +218,7 @@ class block_user_mnet_hosts extends block_list {
      *
      * TODO : implement this security check.
      * Register it
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function remote_user_mnet_check($remoteuser, $fromwwwwroot) {
     }

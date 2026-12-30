@@ -15,8 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Install steps of the block_user_mnet_hosts plugin.
+ *
  * @package     block_user_mnet_hosts
- * @category    blocks
  * @author      Edouard Poncelet
  * @author      Valery Fremaux (valery.fremaux@gmail.com)
  * @copyright   2008 Valery Fremaux
@@ -46,7 +47,7 @@ function xmldb_block_user_mnet_hosts_install() {
     // Create a field for ourself.
     $thishostlabel = user_mnet_hosts_make_accesskey($CFG->wwwroot, true);
     $thishostfield = user_mnet_hosts_make_accesskey($CFG->wwwroot, false);
-    if (!$DB->get_record('user_info_field', array('shortname' => $thishostfield))) {
+    if (!$DB->get_record('user_info_field', ['shortname' => $thishostfield])) {
         $newfield = new stdClass;
         $newfield->shortname = $thishostfield;
         $newfield->name = get_string('fieldname', 'block_user_mnet_hosts').' '.$thishostlabel;

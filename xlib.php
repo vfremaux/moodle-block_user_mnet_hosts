@@ -18,10 +18,10 @@
  * XLIB contains interface function for peer moodle components
  *
  * @package block_user_mnet_hosts
- * @category blocks
  * @author Valery Fremaux
- * @version Moodle 2.x
  *
+ * @copyright   2008 Valery Fremaux
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -29,25 +29,45 @@ defined('MOODLE_INTERNAL') || die();
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 require_once($CFG->dirroot.'/blocks/user_mnet_hosts/locallib.php');
 
 /**
  *
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 function user_mnet_hosts_get_accesskey($wwwroot, $full = false) {
     return user_mnet_hosts_make_accesskey($wwwroot, $full);
 }
 
 // Wrappers from older versions.
+/**
+ * User mnet host add access.
+ * @param object $user
+ * @param mixed $wwwroot
+ * @return mixed
+ */
 function user_mnet_host_add_access($user, $wwwroot) {
     return user_mnet_hosts_add_access($user, $wwwroot);
 }
 
+/**
+ * User mnet host remove access.
+ * @param object $user
+ * @param mixed $wwwroot
+ * @return mixed
+ */
 function user_mnet_host_remove_access($user, $wwwroot) {
     return user_mnet_hosts_remove_access($user, $wwwroot);
 }
 
+/**
+ * User mnet host read access.
+ * @param object $user
+ * @param mixed $wwwroot
+ * @return mixed
+ */
 function user_mnet_host_read_access($user, $wwwroot) {
     return user_mnet_hosts_read_access($user, $wwwroot);
 }
@@ -71,8 +91,8 @@ function user_mnet_hosts_add_access($user, $wwwroot) {
     }
 
     $hostfieldname = user_mnet_hosts_make_accesskey($wwwroot, false);
-    if ($userfield = $DB->get_record('user_info_field', array('shortname' => $hostfieldname))) {
-        $params = array('fieldid' => $userfield->id, 'userid' => $user->id);
+    if ($userfield = $DB->get_record('user_info_field', ['shortname' => $hostfieldname])) {
+        $params = ['fieldid' => $userfield->id, 'userid' => $user->id];
         if ($accessrec = $DB->get_record('user_info_data', $params)) {
             $accessrec->data = 1;
             $DB->update_record('user_info_data', $accessrec);
@@ -115,8 +135,8 @@ function user_mnet_hosts_remove_access($user, $wwwroot) {
     }
 
     $hostfieldname = user_mnet_hosts_make_accesskey($wwwroot, false);
-    if ($userfield = $DB->get_record('user_info_field', array('shortname' => $hostfieldname))) {
-        $params = array('fieldid' => $userfield->id, 'userid' => $user->id);
+    if ($userfield = $DB->get_record('user_info_field', ['shortname' => $hostfieldname])) {
+        $params = ['fieldid' => $userfield->id, 'userid' => $user->id];
         if ($accessrec = $DB->get_record('user_info_data', $params)) {
             $accessrec->value = 0;
             $DB->update_record('user_info_data', $accessrec);
@@ -158,8 +178,8 @@ function user_mnet_hosts_read_access($user, $wwwroot) {
     }
 
     $hostfieldname = user_mnet_hosts_make_accesskey($wwwroot, false);
-    if ($userfield = $DB->get_record('user_info_field', array('shortname' => $hostfieldname))) {
-        $params = array('fieldid' => $userfield->id, 'userid' => $user->id);
+    if ($userfield = $DB->get_record('user_info_field', ['shortname' => $hostfieldname])) {
+        $params = ['fieldid' => $userfield->id, 'userid' => $user->id];
         if ($accessrec = $DB->get_record('user_info_data', $params)) {
             return $accessrec->data;
         }
@@ -167,6 +187,12 @@ function user_mnet_hosts_read_access($user, $wwwroot) {
     return false;
 }
 
+/**
+ * User mnet hosts read group access.
+ * @param int $groupid
+ * @param mixed $wwwroot
+ * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+ */
 function user_mnet_hosts_read_group_access($groupid, $wwwroot) {
 }
 
@@ -189,7 +215,7 @@ function user_mnet_hosts_get_local_user($remoteuser, $remotehost) {
 
     $config = get_config('block_user_mnet_hosts');
 
-    $params = array('username' => $remoteuser->username, 'idnumber' => $remoteuser->idnumber);
+    $params = ['username' => $remoteuser->username, 'idnumber' => $remoteuser->idnumber];
 
     if ($remoteuser->username == 'admin') {
         // Admins are exceptions. They cannot endorse local admin account.
@@ -218,6 +244,8 @@ function user_mnet_hosts_get_local_user($remoteuser, $remotehost) {
 /**
  * A special strategy to update a user integrated from ldap.
  *
+ * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ * @SuppressWarnings(PHPMD.NPathComplexity)
  */
 function user_mnet_host_update_ldapuser(&$user, $options) {
     global $DB, $CFG;
@@ -234,11 +262,11 @@ function user_mnet_host_update_ldapuser(&$user, $options) {
     }
 
     // Setting default access field policy for powered users.
-    if (in_array($user->usertype, array('enseignant', 'administration', 'cdt', 'generic'))) {
+    if (in_array($user->usertype, ['enseignant', 'administration', 'cdt', 'generic'])) {
 
         // Setting for the master common root.
         $like = $DB->sql_like('wwwroot', ':wwwroot', false, false);
-        if ($commonroot = $DB->get_field_select('mnet_host', 'wwwroot', $like, array('wwwroot' => @$CFG->mainhostprefix.'%'))) {
+        if ($commonroot = $DB->get_field_select('mnet_host', 'wwwroot', $like, ['wwwroot' => @$CFG->mainhostprefix.'%'])) {
             if (empty($options['simulate'])) {
                 user_mnet_hosts_set_access($user->id, true, $commonroot);
                 mtrace('Giving user access to '.$commonroot);
@@ -279,7 +307,7 @@ function user_mnet_host_update_ldapuser(&$user, $options) {
 
                 if (!is_array($user->$attr)) {
                     // Convert everything into array.
-                    $user->$attr = array(@$user->$attr);
+                    $user->$attr = [@$user->$attr];
                 }
 
                 foreach ($user->$attr as $value) {
@@ -302,6 +330,10 @@ function user_mnet_host_update_ldapuser(&$user, $options) {
     }
 }
 
+/**
+ * Block user mnet hosts get knownhosts ext.
+ * @param mixed $source
+ */
 function block_user_mnet_hosts_get_knownhosts_ext($source = null) {
     block_user_mnet_hosts_get_knownhosts($source);
 }

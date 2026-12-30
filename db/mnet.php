@@ -19,7 +19,6 @@
  *
  * @since 2.0
  * @package   block_user_mnet_hosts
- * @category  blocks
  * @copyright 2012 Valery Fremaux
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -30,21 +29,21 @@ defined('MOODLE_INTERNAL') || die();
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-$publishes = array(
-    'mnetaccess' => array(
+$publishes = [
+    'mnetaccess' => [
         'servicename' => 'mnetaccess',
         'description' => get_string('mnetaccess_service_name', 'block_user_mnet_hosts'),
         'apiversion' => 1,
         'classname'  => 'block_user_mnet_hosts',
         'filename'   => 'block_user_mnet_hosts.php',
-        'methods'    => array(
-            'remote_user_mnet_check'
-        ),
-    ),
-);
+        'methods'    => [
+            'remote_user_mnet_check',
+        ],
+    ],
+];
 
-$subscribes = array(
-    'mnetaccess' => array(
+$subscribes = [
+    'mnetaccess' => [
         'remote_user_mnet_check' => 'blocks/user_mnet_hosts/block_user_mnet_hosts.php/remote_user_mnet_check',
-    ),
-);
+    ],
+];

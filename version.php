@@ -18,7 +18,6 @@
  * Version details.
  *
  * @package     block_user_mnet_hosts
- * @category    blocks
  * @author      Valery Fremaux <valery.fremaux@gmail.com>
  * @copyright   2013 Valery Fremaux (http://www.mylearningfactory.com)
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,5 +37,5 @@ $plugin->supported = [401, 405];
 $plugin->release = '4.5.0 (Build 2016090500)';
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0001';
+$plugin->codeincrement = '4.5.0002';
 $plugin->privacy = 'public';

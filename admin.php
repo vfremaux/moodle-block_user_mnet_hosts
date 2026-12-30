@@ -15,8 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Admin of the block_user_mnet_hosts plugin.
+ *
  * @package     block_user_mnet_hosts
- * @category    blocks
  * @author      Edouard Poncelet
  * @author      Valery Fremaux (valery.fremaux@gmail.com)
  * @copyright   2008 Valery Fremaux
@@ -61,16 +62,16 @@ echo $OUTPUT->box_end();
 $fieldkeystr = get_string('fieldkey', 'block_user_mnet_hosts');
 $fieldnamestr = get_string('fieldname', 'block_user_mnet_hosts');
 
-$accessfields = $DB->get_records_select('user_info_field', " shortname LIKE 'access%' ", array());
+$accessfields = $DB->get_records_select('user_info_field', " shortname LIKE 'access%' ", []);
 
 if ($accessfields) {
     $table = new html_table();
-    $table->header = array("<b>$fieldkeystr</b>", "<b>$fieldnamestr</b>");
+    $table->header = ["<b>$fieldkeystr</b>", "<b>$fieldnamestr</b>"];
     $table->width = '70%';
-    $table->size = array('40%', '60%');
-    $table->align = array('left', 'left');
+    $table->size = ['40%', '60%'];
+    $table->align = ['left', 'left'];
     foreach ($accessfields as $field) {
-        $table->data[] = array($field->shortname, format_text($field->name));
+        $table->data[] = [$field->shortname, format_text($field->name)];
     }
 
     echo $OUTPUT->box_start();

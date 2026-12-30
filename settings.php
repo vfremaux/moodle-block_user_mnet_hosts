@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Global settings of the block_user_mnet_hosts plugin.
+ *
+ * @package block_user_mnet_hosts
+ * @copyright   2008 Valery Fremaux
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 defined('MOODLE_INTERNAL') || die();
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
@@ -30,9 +38,9 @@ $label = get_string('synchonizingaccesses', 'block_user_mnet_hosts');
 $html = "<a href=\"{$CFG->wwwroot}/blocks/user_mnet_hosts/admin.php\">$syncstr</a>";
 $settings->add(new admin_setting_heading('synchronization', $label, $html));
 
-$sourceoptions = array('mnet_host' => get_string('mnetsource', 'block_user_mnet_hosts'),
+$sourceoptions = ['mnet_host' => get_string('mnetsource', 'block_user_mnet_hosts'),
                        'vmoodle' => get_string('vmoodlesource', 'block_user_mnet_hosts'),
-                       'vmoodle_and_mnet' => get_string('vmoodleandmnetsource', 'block_user_mnet_hosts'));
+                       'vmoodle_and_mnet' => get_string('vmoodleandmnetsource', 'block_user_mnet_hosts')];
 
 $key = 'block_user_mnet_hosts/source';
 $label = get_string('configaccesssource', 'block_user_mnet_hosts');
@@ -66,7 +74,7 @@ $desc = get_string('configsingleaccountcheck_desc', 'block_user_mnet_hosts');
 $settings->add(new admin_setting_configcheckbox($key, $label, $desc, 1));
 
 $authplugins = get_enabled_auth_plugins(true);
-$authoptions = array('' => get_string('noauthcheck', 'block_user_mnet_hosts'));
+$authoptions = ['' => get_string('noauthcheck', 'block_user_mnet_hosts')];
 foreach ($authplugins as $authname) {
     $authoptions[$authname] = get_string('pluginname', 'auth_'.$authname);
 }

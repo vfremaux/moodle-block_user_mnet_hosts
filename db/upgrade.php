@@ -22,6 +22,14 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot.'/blocks/user_mnet_hosts/db/install.php');
 
+/**
+ * Xmldb block user mnet hosts upgrade.
+ * @param mixed $oldversion
+ * @return bool
+ * @copyright Valery Fremaux
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package block_user_mnet_hosts
+ */
 function xmldb_block_user_mnet_hosts_upgrade($oldversion = 0) {
     global $CFG, $DB;
 
@@ -36,7 +44,7 @@ function xmldb_block_user_mnet_hosts_upgrade($oldversion = 0) {
         // Converts old values of config to new component scope config.
         $globalkeys = $DB->get_records_select('config', " name LIKE 'block_u_m_h%' ");
         if ($globalkeys) {
-            foreach ($globalkeys as $keyid => $key) {
+            foreach ($globalkeys as $key) {
                 $oldkey = $key->name;
                 $configkey = str_replace('block_u_m_h_', '', $oldkey);
 
@@ -44,7 +52,7 @@ function xmldb_block_user_mnet_hosts_upgrade($oldversion = 0) {
                 $newconf->plugin = 'block_user_mnet_hosts';
                 $newconf->name = $configkey;
                 $newconf->value = $CFG->$oldkey;
-                $params = array('plugin' => 'block_user_mnet_hosts', 'name' => $configkey);
+                $params = ['plugin' => 'block_user_mnet_hosts', 'name' => $configkey];
                 if (!$DB->record_exists('config_plugins', $params)) {
                     $DB->insert_record('config_plugins', $newconf);
                     set_config($key->name, null);

@@ -18,12 +18,12 @@
  * This page roughly synchronizes the access field definitin used to control visibility of MNET
  * doors with known declared mnet hosts.
  *
- * @TODO : refine the model choosing only hosts for which we have the SSO service enabled.
+ * TODO : refine the model choosing only hosts for which we have the SSO service enabled.
  *
- * @category blocks
  * @package block_user_mnet_hosts
  * @author E.Poncelet
- * @version 2.0
+ * @copyright   2008 Valery Fremaux
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
