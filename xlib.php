@@ -33,6 +33,15 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot.'/blocks/user_mnet_hosts/locallib.php');
 
+/** Some members of the group have access to the host, but not all. */
+define('USER_MNET_HOSTS_GROUP_PARTIAL', 0);
+
+/** No member of the group has access to the host. */
+define('USER_MNET_HOSTS_GROUP_NONE', 1);
+
+/** All the members of the group have access to the host. */
+define('USER_MNET_HOSTS_GROUP_ALL', 2);
+
 /**
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
@@ -138,13 +147,13 @@ function user_mnet_hosts_remove_access($user, $wwwroot) {
     if ($userfield = $DB->get_record('user_info_field', ['shortname' => $hostfieldname])) {
         $params = ['fieldid' => $userfield->id, 'userid' => $user->id];
         if ($accessrec = $DB->get_record('user_info_data', $params)) {
-            $accessrec->value = 0;
+            $accessrec->data = 0;
             $DB->update_record('user_info_data', $accessrec);
         } else {
             $accessrec = new StdClass();
             $accessrec->fieldid = $userfield->id;
             $accessrec->userid = $user->id;
-            $accessrec->value = 0;
+            $accessrec->data = 0;
             $DB->insert_record('user_info_data', $accessrec);
         }
     }
@@ -188,12 +197,57 @@ function user_mnet_hosts_read_access($user, $wwwroot) {
 }
 
 /**
- * User mnet hosts read group access.
+ * Gets the access state of a whole group to a host known by its wwwroot. Only the access field of the members
+ * is considered: the block/user_mnet_hosts:accessall capability is ignored.
  * @param int $groupid
- * @param mixed $wwwroot
- * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+ * @param string $wwwroot
+ * @param array $excludeduserids ids of the members to ignore, such as teachers.
+ * @return int one of the USER_MNET_HOSTS_GROUP_* constants. A group without any member to consider has no access.
+ */
+function user_mnet_hosts_check_group_access($groupid, $wwwroot, $excludeduserids = []) {
+    global $DB;
+
+    if (empty($wwwroot)) {
+        return USER_MNET_HOSTS_GROUP_NONE;
+    }
+
+    $members = groups_get_members($groupid, 'u.id') ?: [];
+    $userids = array_diff(array_keys($members), $excludeduserids);
+    if (empty($userids)) {
+        return USER_MNET_HOSTS_GROUP_NONE;
+    }
+
+    $hostfieldname = user_mnet_hosts_make_accesskey($wwwroot, false);
+    if (!$fieldid = $DB->get_field('user_info_field', 'id', ['shortname' => $hostfieldname])) {
+        return USER_MNET_HOSTS_GROUP_NONE;
+    }
+
+    [$insql, $params] = $DB->get_in_or_equal($userids);
+    $params[] = $fieldid;
+    $accesses = $DB->get_records_select_menu('user_info_data', "userid $insql AND fieldid = ?", $params, '', 'userid, data');
+
+    // The data column is a text: compare it here rather than in SQL.
+    $authorized = 0;
+    foreach ($accesses as $access) {
+        if ($access == 1) {
+            $authorized++;
+        }
+    }
+
+    if ($authorized == 0) {
+        return USER_MNET_HOSTS_GROUP_NONE;
+    }
+    return ($authorized == count($userids)) ? USER_MNET_HOSTS_GROUP_ALL : USER_MNET_HOSTS_GROUP_PARTIAL;
+}
+
+/**
+ * Same as user_mnet_hosts_check_group_access(), for all the members of the group.
+ * @param int $groupid
+ * @param string $wwwroot
+ * @return int one of the USER_MNET_HOSTS_GROUP_* constants.
  */
 function user_mnet_hosts_read_group_access($groupid, $wwwroot) {
+    return user_mnet_hosts_check_group_access($groupid, $wwwroot);
 }
 
 /**
@@ -223,16 +277,14 @@ function user_mnet_hosts_get_local_user($remoteuser, $remotehost) {
     }
 
     if ($localuser = $DB->get_record('user', $params)) {
-
         if (!empty($config->forceauth) && ($localuser->auth == $config->forceauth)) {
             // If we find a user having the forced auth, use this one.
             // Primary assignation not used in this case.
             return $localuser;
         }
 
-        if (!empty($remoteuser->profile_field_isprimaryassignation) &&
-                (($localuser->auth == 'mnet') ||
-                        ($localuser->auth == 'multimnet'))) {
+        $ismnetuser = in_array($localuser->auth, ['mnet', 'multimnet']);
+        if (!empty($remoteuser->profile_field_isprimaryassignation) && $ismnetuser) {
             // This is used in mnet case. Users roam using mnet accounts.
             $localuser->mnethostid = $remotehost->id;
         }
@@ -263,7 +315,6 @@ function user_mnet_host_update_ldapuser(&$user, $options) {
 
     // Setting default access field policy for powered users.
     if (in_array($user->usertype, ['enseignant', 'administration', 'cdt', 'generic'])) {
-
         // Setting for the master common root.
         $like = $DB->sql_like('wwwroot', ':wwwroot', false, false);
         if ($commonroot = $DB->get_field_select('mnet_host', 'wwwroot', $like, ['wwwroot' => @$CFG->mainhostprefix.'%'])) {
@@ -284,12 +335,10 @@ function user_mnet_host_update_ldapuser(&$user, $options) {
          */
 
         if (!empty($config->ldap_access_attributes)) {
-
             $attrs = explode(',', $config->ldap_access_attributes);
             $patterns = explode(',', $config->ldap_host_patterns);
 
             foreach ($attrs as $attr) {
-
                 $attr = core_text::strtolower($attr);
 
                 if (!empty($options['verbose'])) {

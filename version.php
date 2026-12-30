@@ -37,5 +37,5 @@ $plugin->supported = [401, 405];
 $plugin->release = '4.5.0 (Build 2016090500)';
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0002';
+$plugin->codeincrement = '4.5.0003';
 $plugin->privacy = 'public';

@@ -149,3 +149,9 @@ Coding style: useless MOODLE_INTERNAL checks are removed from the PHP files that
 
 Coding style: phpcs and phpmd fixes (docblocks, short arrays, language strings order, unused variables...). No
 functional change.
+
+=============== 2025011400 (X.X.0003) :
+
+New: user_mnet_hosts_check_group_access() tells if all, some or none of the members of a group have access to a host. It
+was called by block_group_network but did not exist.
+Fix: user_mnet_hosts_remove_access() did not store the removal, and left the access of the user open.
