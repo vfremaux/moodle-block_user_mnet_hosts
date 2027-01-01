@@ -274,7 +274,7 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
 
     // If typical user field category does not exist, make some for us.
     if (!isset($CFG->accesscategory)) {
-        $accesscategory = new stdClass;
+        $accesscategory = new stdClass();
         $accesscategory->name = get_string('accesscategorydefault', 'block_user_mnet_hosts');
         $accesscategory->sortorder = 1;
         $id = $DB->insert_record('user_info_category', $accesscategory);
@@ -298,7 +298,6 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
 
     // Now we need to oppose our hosts to our fields.
     foreach ($knownhosts as $host) {
-
         if ($host->wwwroot == '') {
             $ignored++;
             continue;
@@ -326,7 +325,7 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
         }
 
         if (!$results) {
-            $newfield = new stdClass;
+            $newfield = new stdClass();
             $newfield->shortname = $expectedfieldname;
             $newfield->name = get_string('fieldname', 'block_user_mnet_hosts').' '.$hostkey;
             $newfield->datatype = 'checkbox';
@@ -347,12 +346,11 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
     if ($withcleanup) {
         // Finally cleanup all fields and data not matching hosts.
         if (!empty($validnames)) {
-            list ($insql, $inparams) = $DB->get_in_or_equal($validnames, SQL_PARAMS_QM, 'param', false);
+             [$insql, $inparams] = $DB->get_in_or_equal($validnames, SQL_PARAMS_QM, 'param', false);
             $select = " shortname LIKE 'access%' AND shortname $insql ";
             $alltodeletefields = $DB->get_records_select('user_info_field', $select, $inparams);
             if (!empty($alltodeletefields)) {
                 foreach ($alltodeletefields as $f) {
-
                     // Protect ourself.
                     if ($f->shortname == $expectedself) {
                         continue;
@@ -377,7 +375,7 @@ function block_user_mnet_hosts_resync($withcleanup = false, $source = null) {
         if ($rs) {
             foreach ($rs as $u) {
                 if (!$DB->record_exists('user_info_data', ['userid' => $u->id, 'fieldid' => $thishostfield->id])) {
-                    $field = new StdClass;
+                    $field = new StdClass();
                     $field->userid = $u->id;
                     $field->fieldid = $thishostfield->id;
                     $field->data = 1;

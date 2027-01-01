@@ -56,7 +56,7 @@ echo $OUTPUT->header();
 
 $config = get_config('block_user_mnet_hosts');
 
-list($created, $ignored, $failed) = block_user_mnet_hosts_resync(false, $config->source);
+[$created, $ignored, $failed] = block_user_mnet_hosts_resync(false, $config->source);
 
 echo $OUTPUT->box_start();
 echo(get_string('createdfields', 'block_user_mnet_hosts').$created.'<br/>');

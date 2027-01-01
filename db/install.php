@@ -37,7 +37,7 @@ function xmldb_block_user_mnet_hosts_install() {
 
     // If typical user field category does exist, make some for us.
     if (!isset($CFG->accesscategory)) {
-        $accesscategory = new stdClass;
+        $accesscategory = new stdClass();
         $accesscategory->name = get_string('accesscategorydefault', 'block_user_mnet_hosts');
         $accesscategory->sortorder = 1;
         $id = $DB->insert_record('user_info_category', $accesscategory);
@@ -48,7 +48,7 @@ function xmldb_block_user_mnet_hosts_install() {
     $thishostlabel = user_mnet_hosts_make_accesskey($CFG->wwwroot, true);
     $thishostfield = user_mnet_hosts_make_accesskey($CFG->wwwroot, false);
     if (!$DB->get_record('user_info_field', ['shortname' => $thishostfield])) {
-        $newfield = new stdClass;
+        $newfield = new stdClass();
         $newfield->shortname = $thishostfield;
         $newfield->name = get_string('fieldname', 'block_user_mnet_hosts').' '.$thishostlabel;
         $newfield->datatype = 'checkbox';

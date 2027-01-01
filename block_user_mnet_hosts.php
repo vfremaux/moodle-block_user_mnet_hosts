@@ -37,7 +37,6 @@ require_once($CFG->dirroot.'/blocks/user_mnet_hosts/locallib.php');
  * Block user mnet hosts class.
  */
 class block_user_mnet_hosts extends block_list {
-
     /**
      * Standard initialization.
      */
@@ -126,15 +125,16 @@ class block_user_mnet_hosts extends block_list {
 
         $visiblehosts = [];
         if ($hosts) {
-
             foreach ($hosts as $hostid => $host) {
                 // Implement user access filtering.
                 $hostaccesskey = strtolower(user_mnet_hosts_make_accesskey($host->wwwroot, false));
                 $hostkey = str_replace('access', '', $hostaccesskey);
 
                 if ($host->application == 'moodle' || empty($config->maharapassthru)) {
-                    if (!empty($mnetaccesses[$hostkey]) ||
-                            has_capability('block/user_mnet_hosts:accessall', context_system::instance())) {
+                    if (
+                        !empty($mnetaccesses[$hostkey]) ||
+                            has_capability('block/user_mnet_hosts:accessall', context_system::instance())
+                    ) {
                         $visiblehosts[$hostid] = $host;
                     }
                 }
@@ -147,7 +147,6 @@ class block_user_mnet_hosts extends block_list {
             foreach ($visiblehosts as $host) {
                 $i++;
                 if ($maxhosts > $config->displaylimit) {
-
                     $SESSION->umhfilter = optional_param('umhfilter', @$SESSION->umhfilter, PARAM_TEXT);
 
                     if (!empty($SESSION->umhfilter)) {
@@ -223,4 +222,3 @@ class block_user_mnet_hosts extends block_list {
     public function remote_user_mnet_check($remoteuser, $fromwwwwroot) {
     }
 }
-

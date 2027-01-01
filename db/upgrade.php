@@ -48,7 +48,7 @@ function xmldb_block_user_mnet_hosts_upgrade($oldversion = 0) {
                 $oldkey = $key->name;
                 $configkey = str_replace('block_u_m_h_', '', $oldkey);
 
-                $newconf = new StdClass;
+                $newconf = new StdClass();
                 $newconf->plugin = 'block_user_mnet_hosts';
                 $newconf->name = $configkey;
                 $newconf->value = $CFG->$oldkey;
